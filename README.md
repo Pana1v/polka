@@ -19,9 +19,9 @@
 </p>
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/Pana1v/polka/media/polka.gif" width="800" alt="Three lidar clouds merge into one room, deskew halves the gap between doubled walls, and the result is published as one cloud and one 2D scan. Then the output filters scroll past: range, angle, inverted angle, box, height, footprint and voxel, each with the number of points it keeps."/>
+  <img src="https://raw.githubusercontent.com/Pana1v/polka/media/promo.webp" width="800" alt="Fast-cut black and white film of real lidar clouds: three lidars in three frames, merge, deskew, then the range, angle, inverted angle, box, height, footprint and voxel filters, LaserScan output, CUDA, and the supported ROS 2 distros"/>
   <br/>
-  <sub>Real polka output: three lidars on an articulated vehicle, mid-turn. Ceiling hidden for the view.</sub>
+  <sub>Real lidar data, rendered from polka output.</sub>
 </p>
 
 POLKA is a ROS 2 node that merges lidars. It takes the place of a relay, filter, transform, merge and downsample chain, and hands SLAM and navigation a single topic.

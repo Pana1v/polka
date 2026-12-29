@@ -1,5 +1,10 @@
-hero/out/
-hero/frames/
-hero/*.png
-hero/polka.gif
+kit/out/
+kit/frames/
+kit/promo/
+kit/*.wav
+kit/*.gif
+kit/*.mp4
+kit/*.log*
+kit/*.png
+!kit/logo.png
 __pycache__/

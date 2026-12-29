@@ -20,13 +20,23 @@ base = dict(output_frame_id='base_footprint', output_rate=50.0, enable_gpu=False
             outputs=dict(cloud=dict(enabled=True), scan=dict(enabled=True, z_min=0.2, z_max=0.5, range_min=0.1)),
             source_names=NAMES,
             sources={n: dict(topic=f'/pointcloud/airy_{n}', imu_topic=f'/imu/airy_{n}', qos_reliability='reliable', qos_history_depth=5) for n in NAMES})
-def cfg(deskew=False, selff=False, voxel=0.0):
-    c = copy.deepcopy(base)
+def cfg(deskew=True, height=None, footprint=None, voxel=None, **filters):
+    c = copy.deepcopy(base); o = c['outputs']['cloud']
     if deskew: c['motion_compensation'] = dict(enabled=True, imu_topic='/imu/airy_rear', translation='odometry', odom_topic='/articulated_steering_controller/odom')
-    if selff: c['outputs']['cloud']['self_filter'] = SELF
-    if voxel: c['outputs']['cloud']['voxel'] = dict(enabled=True, leaf_size=voxel)
+    if filters: o['filters'] = {k: dict(enabled=True, **v) for k, v in filters.items()}
+    if height: o['height_cap'] = dict(enabled=True, **height)
+    if footprint: o['self_filter'] = footprint
+    if voxel: o['voxel'] = dict(enabled=True, leaf_size=voxel)
     return c
-RUNS = dict(merged=cfg(), deskew=cfg(True), selff=cfg(True, True), voxel=cfg(True, True, 0.05))
+# keep these numbers in step with FILTERS in render.py, which checks them against the node's output
+RUNS = dict(merged=cfg(False), deskew=cfg(),
+            range=cfg(range=dict(min=0.1, max=2.0)),
+            angular=cfg(angular=dict(ranges=[90.0, 180.0])),
+            invert=cfg(angular=dict(ranges=[90.0, 180.0], invert=True)),
+            box=cfg(box=dict(x_min=-1.6, x_max=1.4, y_min=-0.6, y_max=2.2, z_min=0.05, z_max=1.8)),
+            height=cfg(height=dict(z_min=0.1, z_max=1.0)),
+            footprint=cfg(footprint=SELF), voxel=cfg(voxel=0.1))
+RUNS = {k: v for k, v in RUNS.items() if k in sys.argv[3:] or not sys.argv[3:]}
 
 r = rosbag2_py.SequentialReader(); r.open(rosbag2_py.StorageOptions(uri=bag, storage_id='mcap'), rosbag2_py.ConverterOptions('', ''))
 types = {t.name: t.type for t in r.get_all_topics_and_types()}

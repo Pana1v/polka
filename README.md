@@ -6,8 +6,8 @@ Pictures and film for [polka](https://github.com/Pana1v/polka). This branch shar
 |---|---|
 | `promo.webp` | README hero: the film, looping and silent, 1280 x 720 |
 | `polka.gif` | Explainer, 18 s: merge, deskew, publish, then every output filter |
-| `promo.mp4` | Film with sound, 15 s, 1080p |
-| `banner.png` | README header |
+| `promo.mp4` | Film with sound, 19 s, 1080p. Benchmark numbers come from the docs site's performance page |
+| `banner.png` | Wide header, not used by the README |
 | `social.png` | GitHub social preview, 1280 x 640. Set it under Settings, General, Social preview |
 
 **Look.** Black background. Roboto Condensed Medium in capitals, letter-spaced. White for data, `#FF3B30` for the one thing to look at, `#4096FF` only when a third lidar needs its own colour. One word and one number per screen.

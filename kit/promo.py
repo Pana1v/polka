@@ -27,6 +27,9 @@ SHOTS = [
     (1, 'ONE CLOUD', 1, WIDE(-104, -86), .2, lambda t: (D, LD * 1.3)),
     (2, 'DESKEW', 0, (view(-2.3, 2.0, 1.2, -90, 89.9, 30, 1.7), view(-2.35, 1.9, 1.2, -84, 89.9, 30, 1.35)), 0, lambda t: (M + (D - M) * ease(t * 2.2 - .7), LD * ((D[:, 2] > .5) & (D[:, 2] < 1.9)) * 1.3)),
     (1, 'EVERY POINT', 0, (view(1.15, 1.25, .55, 190, 6, 1.5, 1.1), view(1.15, 1.15, .5, 205, 9, 1.2, .85)), 2.2, lambda t: (D, LD)),
+    (2, '3.3 NS|DESKEW PER POINT', 0, (view(1.15, 1.2, .5, 170, 10, 2.0, 1.5), view(1.15, 1.2, .5, 182, 7, 1.5, 1.1)), 1.6, lambda t: (D, LD)),
+    (4, 'BARS', 0, (view(-2.5, 1.3, .8, -20, 12, 2.4, 1.9), view(-2.5, 1.3, .8, -2, 10, 2.0, 1.6)), 1.8, lambda t: (D, LD)),
+    (1, '7X FASTER|THAN LIO-SAM DESKEW', 1, WIDE(-130, -112, 30, 4.6), .3, lambda t: (D, LD * 1.2)),
     (1, 'RANGE', 0, WIDE(-120, -112, 46), .3, lambda t: cut('range', t)),
     (1, 'ANGLE', 0, WIDE(-80, -88, 52), .3, lambda t: cut('angular', t)),
     (1, 'INVERT', 1, WIDE(-88, -96, 52), .3, lambda t: cut('invert', t)),
@@ -62,6 +65,15 @@ def develop(img, ref):
 def middle(im, text, px, y, v):
     d = ImageDraw.Draw(im); f = font(px); gap = px * .16; wd = sum(d.textlength(ch, f) + gap for ch in text) - gap; x = (W - wd) / 2
     for ch in text: d.text((x, y), ch, v, f, anchor='lm'); x += d.textlength(ch, f) + gap
+# ns per point, from https://polka-ros.github.io/performance.html: 85,248-point scan, one core, median of 3 runs
+BENCH = [('POLKA', 3.3), ('POLKA 6-DOF', 4.4), ('GLIM', 6.4), ('RKO_LIO', 8.3), ('LIO-SAM', 22.8)]
+def bars(im, i):
+    d = ImageDraw.Draw(im); now = i / 20 * 22.8                             # every bar grows at the same speed and stops at its own time
+    for j, (name, ns) in enumerate(BENCH):
+        y = 230 + j * 138; v = min(ns, now); x = 560 + v * 45; red = j < 2
+        d.text((130, y), name, (255,) * 3, font(62), anchor='lm'); d.rectangle([560, y - 40, x, y + 40], fill=(255, 59, 48) if red else (215,) * 3)
+        d.text((x + 28, y), f'{v:.1f}', (255,) * 3, font(76), anchor='lm')
+    middle(im, 'DESKEW. NS PER POINT. ONE CORE.', 30, 930, (190,) * 3)
 def frame(n):
     s, i, N = FR[n]; _, word, inv, cams, dof, pts = SHOTS[s]; t = i / max(1, N - 1); rs = np.random.default_rng(n)
     if word is None:                            # end card: the logo, then nothing
@@ -72,9 +84,13 @@ def frame(n):
         v = develop(film(*pts(t), mix(cams[0], cams[1], 1 - (1 - t) ** 1.7), dof), meter(s)); hit = np.exp(-i / 2.2)              # exposure kick and shake on every cut
         v = np.roll(v * (1 + .9 * hit), tuple((rs.normal(0, 9 * hit, 2)).astype(int)), (0, 1))
         a = (.93 - .9 * v.clip(0, 1) if inv else .02 + v.clip(0, 1) * .96) * VIG * 255
-        shade = np.exp(-(((yy - H / 2) / 210) ** 2 + ((xx - W / 2) / (260 + 30 * len(word))) ** 2))          # keeps the word readable
+        shade = np.exp(-(((yy - H / 2) / 210) ** 2 + ((xx - W / 2) / (260 + 30 * min(len(word), 16))) ** 2))          # keeps the word readable
         a = a + (235 - a) * shade * .55 if inv else a * (1 - .66 * shade); im = Image.fromarray(np.repeat(a.clip(0, 255).astype('u1')[..., None], 3, 2)); ink = (8,) * 3 if inv else (255,) * 3
-        middle(im, word, 62, H / 2, ink); middle(im, 'REAL LIDAR DATA. RENDERED FROM POLKA_NODE OUTPUT.', 15, 948, (70,) * 3 if inv else (165,) * 3); a = np.array(im, float)
+        if word == 'BARS': im = Image.fromarray((np.array(im) * .16).astype('u1')); bars(im, i)
+        elif '|' in word: big, sub = word.split('|'); middle(im, big, 290, H / 2 - 40, ink); middle(im, sub, 46, H / 2 + 165, ink)
+        else: middle(im, word, 62, H / 2, ink)
+        if '|' not in word and word != 'BARS': middle(im, 'REAL LIDAR DATA. RENDERED FROM POLKA_NODE OUTPUT.', 15, 948, (70,) * 3 if inv else (165,) * 3)
+        a = np.array(im, float)
     g = gaussian_filter(rs.normal(0, 1, (H // 2, W // 2)), .5); a = a + np.kron(g, np.ones((2, 2)))[..., None] * (9 if word else 3)
     Image.fromarray(a.clip(0, 255).astype('u1')).save(f'promo/{n:04d}.jpg', quality=93)
 
@@ -107,5 +123,5 @@ if __name__ == '__main__':
     ids = range(len(FR))
     if sys.argv[1:] == ['key']: e = np.cumsum([round(s[0] * BEAT) for s in SHOTS]); ids = [int(x - round(s[0] * BEAT) * .3) for x, s in zip(e, SHOTS)]
     else: track()
-    with Pool(6) as p: p.map(frame, ids, 4)
+    with Pool(10) as p: p.map(frame, ids, 4)
     print(len(FR), 'frames', len(FR) / FPS, 's')

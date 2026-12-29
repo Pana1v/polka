@@ -85,6 +85,12 @@ private:
   void make_cloud_publisher(const CloudOutputConfig & c);
   void drop_cloud_publisher();
   bool has_cloud_publisher() const;
+  // Whether building an output message can reach anyone: a subscriber now, or
+  // (transient_local) one that joins later.
+  bool cloud_wanted() const;
+  bool scan_wanted() const;
+  // Traffic stats for a cloud of 'count' points, the same whether or not it is sent.
+  void record_cloud_output(size_t count);
   void publish_host_cloud(const sensor_msgs::msg::PointCloud2 & msg);
   // Publishes the GPU pipeline's last result from device memory (gpu_buffer).
   void publish_device_cloud(size_t count, const rclcpp::Time & stamp);

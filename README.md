@@ -4,7 +4,8 @@ Pictures and film for [polka](https://github.com/Pana1v/polka). This branch shar
 
 | File | Use |
 |---|---|
-| `polka.gif` | README hero, 18 s: merge, deskew, publish, then every output filter |
+| `promo.webp` | README hero: the film, looping and silent, 1280 x 720 |
+| `polka.gif` | Explainer, 18 s: merge, deskew, publish, then every output filter |
 | `promo.mp4` | Film with sound, 15 s, 1080p |
 | `banner.png` | README header |
 | `social.png` | GitHub social preview, 1280 x 640. Set it under Settings, General, Social preview |

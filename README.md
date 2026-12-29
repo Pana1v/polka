@@ -26,6 +26,8 @@
 
 POLKA is a ROS 2 node that merges lidars. It takes the place of a relay, filter, transform, merge and downsample chain, and hands SLAM and navigation a single topic.
 
+**State-of-the-art deskew speed: 3.3 ns per point on one CPU core.** That is 1.5 to 7x faster than the deskew step in GLIM, rko_lio and LIO-SAM, on the same public clouds and the same machine. [See the benchmarks](https://polka-ros.github.io/performance.html#deskew-against-other-stacks).
+
 ## What it does
 
 <table>
@@ -33,7 +35,7 @@ POLKA is a ROS 2 node that merges lidars. It takes the place of a relay, filter,
 <tr><td><b>Deskew</b></td><td>Correct every point for motion during the scan, using an IMU per robot or per lidar, plus odometry if you have it. Gyro bias is learned whenever the robot stands still.</td></tr>
 <tr><td><b>Filter</b></td><td>Crop by range, angle or box, per lidar and again on the output. Then cap the height, clear the robot's footprint and thin with a voxel grid.</td></tr>
 <tr><td><b>Publish</b></td><td>One cloud, one flattened 2D scan, or both, with your choice of QoS, optional per-point times and <code>point_cloud_transport</code> compression.</td></tr>
-<tr><td><b>Accelerate</b></td><td>Deskew takes 3.3 to 4.4 ns per point on one CPU core. CUDA runs the whole merge when a GPU is present and falls back to CPU when not. On Lyrical and newer, the merged cloud can stay in GPU memory.</td></tr>
+<tr><td><b>Accelerate</b></td><td>Deskew takes 3.3 ns per point for rotation, 4.4 with translation, in any point order. CUDA runs the whole merge when a GPU is present and falls back to CPU when not. On Lyrical and newer, the merged cloud can stay in GPU memory.</td></tr>
 <tr><td><b>Operate</b></td><td>Change filters, outputs and even the lidar list live with <code>ros2 param set</code>. Watch rates, lag and drift on <code>/diagnostics</code> or in the <code>polka_monitor</code> terminal dashboard. Run it standalone or as a component.</td></tr>
 </table>
 

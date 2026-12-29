@@ -1,30 +1,49 @@
-# POLKA
+<p align="center">
+  <a href="https://polka-ros.github.io/"><img src="https://polka-ros.github.io/images/polka.png" alt="POLKA" width="360"/></a>
+</p>
+
+<h3 align="center">Every lidar on your robot, as one clean cloud.</h3>
 
 <p align="center">
-  <a href="https://polka-ros.github.io/"><img src="https://img.shields.io/badge/docs-polka--ros.github.io-3F51B5?logo=materialformkdocs&logoColor=white" alt="Documentation"/></a>
-  <img src="https://img.shields.io/badge/ROS_2-Humble_|_Jazzy_|_Kilted_|_Lyrical_|_Rolling-22314E?logo=ros&logoColor=white" alt="ROS 2 distros"/>
+  <a href="https://polka-ros.github.io/">Docs</a> &nbsp;·&nbsp;
+  <a href="#install">Install</a> &nbsp;·&nbsp;
+  <a href="#quick-start">Quick start</a> &nbsp;·&nbsp;
+  <a href="https://polka-ros.github.io/configuration.html">Configuration</a> &nbsp;·&nbsp;
+  <a href="https://polka-ros.github.io/performance.html">Performance</a>
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/ROS_2-Humble_|_Jazzy_|_Kilted_|_Lyrical_|_Rolling-22314E?logo=ros&logoColor=white" alt="ROS 2 Humble, Jazzy, Kilted, Lyrical and Rolling"/>
   <img src="https://img.shields.io/badge/CUDA-optional-76B900?logo=nvidia&logoColor=white" alt="CUDA optional"/>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/Pana1v/polka?color=blue" alt="License: Apache-2.0"/></a>
 </p>
 
 <p align="center">
-  <a href="https://polka-ros.github.io/"><img src="https://polka-ros.github.io/images/polka.png" alt="Polka" width="640"/></a>
+  <img src="https://raw.githubusercontent.com/Pana1v/polka/media/polka.gif" width="800" alt="Three lidar clouds in separate frames merge into one room, get deskewed so doubled walls close up, lose the robot footprint and thin to a 5 cm grid, then publish as one cloud and one 2D scan"/>
+  <br/>
+  <sub>Real polka output: three lidars on an articulated vehicle, mid-turn. Ceiling hidden for the view.</sub>
 </p>
 
-**Multi-LiDAR fusion node for ROS 2.** Merges any mix of PointCloud2 and LaserScan sources into one cloud, one scan, or both, with per-source and output filters, IMU/odometry deskew, and CUDA when an NVIDIA GPU is present. It replaces a relay, filter, transform, merge and downsample chain. Adapted from my pointcloud_merger for the ISRO Robotics Challenge 2024.
+POLKA is a ROS 2 node that merges lidars. It takes the place of a relay, filter, transform, merge and downsample chain, and hands SLAM and navigation a single topic.
 
-(please star the repo, if you've found it helpful.. it encourages other oss users to try and improve the package!)
+## What it does
 
-**Documentation: [polka-ros.github.io][docs]**
-
-<p align="center">
-  <img src="https://polka-ros.github.io/gifs/filter_box.gif" width="400" alt="box filter"/>
-  <img src="https://polka-ros.github.io/gifs/deskew_3d.gif" width="400" alt="deskew"/>
-</p>
+<table>
+<tr><td><b>Merge</b></td><td>Mix 3D <code>PointCloud2</code> and 2D <code>LaserScan</code> sources freely. Live TF places each cloud at its own timestamp, even when a lidar rides a moving joint.</td></tr>
+<tr><td><b>Deskew</b></td><td>Correct every point for motion during the scan, using an IMU per robot or per lidar, plus odometry if you have it. Gyro bias is learned whenever the robot stands still.</td></tr>
+<tr><td><b>Filter</b></td><td>Crop by range, angle or box, per lidar and again on the output. Then cap the height, clear the robot's footprint and thin with a voxel grid.</td></tr>
+<tr><td><b>Publish</b></td><td>One cloud, one flattened 2D scan, or both, with your choice of QoS, optional per-point times and <code>point_cloud_transport</code> compression.</td></tr>
+<tr><td><b>Accelerate</b></td><td>Deskew takes 3.3 to 4.4 ns per point on one CPU core. CUDA runs the whole merge when a GPU is present and falls back to CPU when not. On Lyrical and newer, the merged cloud can stay in GPU memory.</td></tr>
+<tr><td><b>Operate</b></td><td>Change filters, outputs and even the lidar list live with <code>ros2 param set</code>. Watch rates, lag and drift on <code>/diagnostics</code> or in the <code>polka_monitor</code> terminal dashboard. Run it standalone or as a component.</td></tr>
+</table>
 
 ## Install
 
-From apt, with CUDA built in (amd64; needs only the NVIDIA driver, falls back to CPU without a GPU):
+```bash
+sudo apt install ros-${ROS_DISTRO:?source your ROS setup.bash first}-polka
+```
+
+That is the CPU build from the official ROS repository. For CUDA, add the polka repository first (amd64, needs only the NVIDIA driver):
 
 ```bash
 sudo curl -fsSL https://polka-ros.github.io/polka.gpg -o /usr/share/keyrings/polka.gpg
@@ -33,34 +52,41 @@ echo "deb [arch=amd64 signed-by=/usr/share/keyrings/polka.gpg] https://polka-ros
 sudo apt update && sudo apt install ros-${ROS_DISTRO:?source your ROS setup.bash first}-polka
 ```
 
-From the official ROS apt repository (CPU only, the ROS build farm has no CUDA; no extra apt source needed):
+<details>
+<summary>Build from source</summary>
 
-```bash
-sudo apt install ros-${ROS_DISTRO:?source your ROS setup.bash first}-polka
-```
-
-From source, using the branch named after your distro:
+Use the branch named after your distro. The CUDA engine is built when `nvcc` is found.
 
 ```bash
 git clone -b humble https://github.com/Pana1v/polka.git ~/ros2_ws/src/polka
-cd ~/ros2_ws && colcon build --packages-select polka   # CUDA engine is built when nvcc is found
+cd ~/ros2_ws && colcon build --packages-select polka
 ```
 
-Driver versions, distro branches and details: [Install][install].
+</details>
 
 ## Quick start
 
-```bash
-cp config/example_params.yaml config/my_robot.yaml   # set your topics and output_frame_id
-ros2 launch polka polka.launch.py config_file:=config/my_robot.yaml
+Name your lidars and the frame you want them in. Each one needs a TF to that frame.
+
+```yaml
+# my_robot.yaml
+polka:
+  ros__parameters:
+    output_frame_id: base_link
+    source_names: [front, rear]
+    sources:
+      front: {topic: /front/points, type: pointcloud2}
+      rear: {topic: /rear/scan, type: laserscan}
 ```
 
-Then see [Configuration][configuration].
+```bash
+ros2 launch polka polka.launch.py config_file:=my_robot.yaml
+```
 
-## License
+The merged cloud is on `/polka/merged_cloud`. Filters, deskew and the 2D scan stay off until you turn them on: see [Configuration](https://polka-ros.github.io/configuration.html), or [`detailed_params.yaml`](config/detailed_params.yaml) for every parameter.
 
-Apache-2.0. The per-point deskew model is inspired by [rko_lio](https://github.com/PRBonn/rko_lio) ([arXiv:2509.06593](https://arxiv.org/pdf/2509.06593)). Maintainers: [MAINTAINING.md](MAINTAINING.md).
+## Credits
 
-[docs]: https://polka-ros.github.io/
-[install]: https://polka-ros.github.io/install.html
-[configuration]: https://polka-ros.github.io/configuration.html
+Adapted from my pointcloud_merger for the ISRO Robotics Challenge 2024. The deskew motion model is inspired by [rko_lio](https://github.com/PRBonn/rko_lio) ([arXiv:2509.06593](https://arxiv.org/pdf/2509.06593)). The recording in the demo was shared by [@kyrie2to11](https://github.com/kyrie2to11) in [#2](https://github.com/Pana1v/polka/issues/2).
+
+Apache-2.0. Contributing across distros: [MAINTAINING.md](MAINTAINING.md). If polka helps you, a star helps others find it.

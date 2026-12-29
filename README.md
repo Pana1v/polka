@@ -1,6 +1,4 @@
-<p align="center">
-  <a href="https://polka-ros.github.io/"><img src="https://raw.githubusercontent.com/Pana1v/polka/media/banner.png" alt="POLKA, beside a room scanned by three lidars" width="800"/></a>
-</p>
+<h1 align="center">POLKA</h1>
 
 <h3 align="center">Every lidar on your robot, as one clean cloud.</h3>
 
@@ -19,7 +17,7 @@
 </p>
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/Pana1v/polka/media/promo.webp" width="800" alt="Fast-cut black and white film of real lidar clouds: three lidars in three frames, merge, deskew, then the range, angle, inverted angle, box, height, footprint and voxel filters, LaserScan output, CUDA, and the supported ROS 2 distros"/>
+  <img src="https://raw.githubusercontent.com/Pana1v/polka/media/promo.webp" width="800" alt="Fast-cut black and white film of real lidar clouds: three lidars in three frames, merge, deskew, then the range, angle, inverted angle, box, height, footprint and voxel filters, LaserScan output, CUDA, and the supported ROS 2 distros. Deskew takes 3.3 ns per point, against 6.4 for GLIM, 8.3 for rko_lio and 22.8 for LIO-SAM"/>
   <br/>
   <sub>Real lidar data, rendered from polka output.</sub>
 </p>

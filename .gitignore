@@ -1,0 +1,5 @@
+out/
+frames/
+*.png
+__pycache__/
+hero/polka.gif

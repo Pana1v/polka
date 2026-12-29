@@ -562,7 +562,7 @@ void SourceAdapter::pc2_callback(sensor_msgs::msg::PointCloud2::ConstSharedPtr m
     detect_timestamp_field(*msg);
   }
 
-  auto cloud = std::make_shared<CloudT>();
+  auto cloud = pool_.get();
   cloud_from_msg(*msg, *cloud);
 
   // Stamp each point with its absolute acquisition time before any filtering,
@@ -594,7 +594,7 @@ void SourceAdapter::scan_callback(sensor_msgs::msg::LaserScan::ConstSharedPtr ms
   }
   if (!fields_valid_) {return;}
 
-  auto cloud = std::make_shared<CloudT>();
+  auto cloud = pool_.get();
   cloud_from_msg(pc2_msg, *cloud);
   // Projected scans carry no per-point time; populate falls back to header stamp.
   populate_point_time(*cloud, pc2_msg);

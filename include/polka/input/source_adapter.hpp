@@ -114,6 +114,7 @@ private:
   rclcpp::Subscription<sensor_msgs::msg::LaserScan>::SharedPtr scan_sub_;
 
   std::shared_ptr<CloudT> buffer_;
+  CloudPool pool_;
   mutable std::mutex meta_mutex_;
   rclcpp::Time last_received_time_;
   std::string frame_id_;

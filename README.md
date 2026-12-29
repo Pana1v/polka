@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://polka-ros.github.io/"><img src="https://polka-ros.github.io/images/polka.png" alt="POLKA" width="360"/></a>
+  <a href="https://polka-ros.github.io/"><img src="https://raw.githubusercontent.com/Pana1v/polka/media/banner.png" alt="POLKA, beside a room scanned by three lidars" width="800"/></a>
 </p>
 
 <h3 align="center">Every lidar on your robot, as one clean cloud.</h3>
@@ -13,13 +13,13 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/ROS_2-Humble_|_Jazzy_|_Kilted_|_Lyrical_|_Rolling-22314E?logo=ros&logoColor=white" alt="ROS 2 Humble, Jazzy, Kilted, Lyrical and Rolling"/>
-  <img src="https://img.shields.io/badge/CUDA-optional-76B900?logo=nvidia&logoColor=white" alt="CUDA optional"/>
-  <a href="LICENSE"><img src="https://img.shields.io/github/license/Pana1v/polka?color=blue" alt="License: Apache-2.0"/></a>
+  <img src="https://img.shields.io/badge/ROS_2-Humble_|_Jazzy_|_Kilted_|_Lyrical_|_Rolling-111111?style=flat-square&labelColor=000000&logo=ros&logoColor=white" alt="ROS 2 Humble, Jazzy, Kilted, Lyrical and Rolling"/>
+  <img src="https://img.shields.io/badge/CUDA-optional-111111?style=flat-square&labelColor=000000&logo=nvidia&logoColor=white" alt="CUDA optional"/>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/Pana1v/polka?style=flat-square&labelColor=000000&color=111111" alt="License: Apache-2.0"/></a>
 </p>
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/Pana1v/polka/media/polka.gif" width="800" alt="Three lidar clouds in separate frames merge into one room, get deskewed so doubled walls close up, lose the robot footprint and thin to a 5 cm grid, then publish as one cloud and one 2D scan"/>
+  <img src="https://raw.githubusercontent.com/Pana1v/polka/media/polka.gif" width="800" alt="Three lidar clouds merge into one room, deskew halves the gap between doubled walls, and the result is published as one cloud and one 2D scan. Then the output filters scroll past: range, angle, inverted angle, box, height, footprint and voxel, each with the number of points it keeps."/>
   <br/>
   <sub>Real polka output: three lidars on an articulated vehicle, mid-turn. Ceiling hidden for the view.</sub>
 </p>

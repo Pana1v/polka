@@ -2,6 +2,10 @@
 Changelog for package polka
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+Forthcoming
+-----------
+* CPU voxel downsampling no longer uses ``pcl::VoxelGrid``: one hash pass over the points, then a radix sort of the voxels. Same voxels, order and values (centroids are summed in double, so they can differ from before by float rounding, about 1e-6 m), in roughly 60% of the time on three 96-ring lidars at 5 cm.
+
 0.7.0 (2026-12-30)
 ------------------
 * Behavior change: the merged cloud is written in one packed pass, ``x y z intensity [time]`` at 16 or 24 bytes per point. On Humble, Jazzy and Kilted points were padded to 32 bytes, so messages are now half the size with the same fields at new offsets. Lyrical and Rolling output is byte-identical. Read fields by name, not by fixed offset.

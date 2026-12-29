@@ -75,6 +75,7 @@ set(POLKA_CORE_SOURCES
   src/filters/range_filter.cpp
   src/filters/angular_filter.cpp
   src/filters/box_filter.cpp
+  src/filters/voxel_downsample.cpp
   src/source_adapter.cpp
   src/merge_engine/cpu_merge_engine.cpp
   src/output/output_pipeline.cpp
@@ -171,6 +172,7 @@ if(BUILD_TESTING)
       test_gyro_bias
       test_stat_counters
       test_cloud_codec
+      test_voxel_downsample
       test_config_preview
       test_ouster_timestamps
       test_point_time_decoder

@@ -87,39 +87,26 @@ target_include_directories(polka_core PUBLIC
   "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>"
   "$<INSTALL_INTERFACE:include/${PROJECT_NAME}>"
 )
-# ament_target_dependencies() was deprecated in Kilted and removed in Rolling/Lyrical.
-# Keep the proven macro on distros that still ship it (Humble..Kilted); fall back to
-# modern CMake targets on distros where it no longer exists. This keeps a single
-# CMakeLists.txt building across every supported distro (see MAINTAINING.md).
-if(COMMAND ament_target_dependencies)
-  ament_target_dependencies(polka_core
-    rclcpp rclcpp_components sensor_msgs
-    tf2_ros geometry_msgs tf2_eigen pcl_conversions laser_geometry
-    diagnostic_msgs nav_msgs
-  )
-  if(point_cloud_transport_FOUND)
-    ament_target_dependencies(polka_core point_cloud_transport)
-  endif()
-else()
-  target_link_libraries(polka_core
-    rclcpp::rclcpp
-    rclcpp_components::component
-    ${sensor_msgs_TARGETS}
-    tf2_ros::tf2_ros
-    ${geometry_msgs_TARGETS}
-    tf2_eigen::tf2_eigen
-    ${pcl_conversions_TARGETS}
-    laser_geometry::laser_geometry
-    ${diagnostic_msgs_TARGETS}
-    ${nav_msgs_TARGETS}
-  )
-  if(point_cloud_transport_FOUND)
-    target_link_libraries(polka_core point_cloud_transport::point_cloud_transport)
-  endif()
-  # pcl_conversions is header-only on some distros and exports no link target;
-  # make sure its headers are on the include path regardless.
-  target_include_directories(polka_core PUBLIC ${pcl_conversions_INCLUDE_DIRS})
+# Modern CMake targets: ament_target_dependencies() is deprecated since Kilted and gone
+# from newer Lyrical and Rolling builds, and these targets exist on every supported distro.
+target_link_libraries(polka_core
+  rclcpp::rclcpp
+  rclcpp_components::component
+  ${sensor_msgs_TARGETS}
+  tf2_ros::tf2_ros
+  ${geometry_msgs_TARGETS}
+  tf2_eigen::tf2_eigen
+  ${pcl_conversions_TARGETS}
+  laser_geometry::laser_geometry
+  ${diagnostic_msgs_TARGETS}
+  ${nav_msgs_TARGETS}
+)
+if(point_cloud_transport_FOUND)
+  target_link_libraries(polka_core point_cloud_transport::point_cloud_transport)
 endif()
+# pcl_conversions is header-only on some distros and exports no link target;
+# make sure its headers are on the include path regardless.
+target_include_directories(polka_core PUBLIC ${pcl_conversions_INCLUDE_DIRS})
 target_link_libraries(polka_core ${PCL_LIBRARIES})
 
 if(WITH_CUDA)
@@ -192,12 +179,8 @@ if(BUILD_TESTING)
   find_package(tf2_msgs REQUIRED)
   target_compile_definitions(test_deskew PRIVATE
     POLKA_TEST_DATA="${CMAKE_CURRENT_SOURCE_DIR}/test/data")
-  if(COMMAND ament_target_dependencies)
-    ament_target_dependencies(test_deskew rosbag2_cpp tf2_msgs nav_msgs)
-  else()
-    target_link_libraries(test_deskew
-      rosbag2_cpp::rosbag2_cpp ${tf2_msgs_TARGETS} ${nav_msgs_TARGETS})
-  endif()
+  target_link_libraries(test_deskew
+    rosbag2_cpp::rosbag2_cpp ${tf2_msgs_TARGETS} ${nav_msgs_TARGETS})
 endif()
 
 ament_package()

@@ -14,14 +14,9 @@
 
 #include "polka/output/output_pipeline.hpp"
 
-#include <pcl/filters/voxel_grid.h>
-
 #include "polka/filters/filter_chain.hpp"
 #include "polka/filters/box_filter.hpp"
-// PointXYZIT is a custom point type, so VoxelGrid/PCLBase are not pre-instantiated
-// in libpcl; pull in the template implementations to instantiate them here.
-#include <pcl/impl/pcl_base.hpp>
-#include <pcl/filters/impl/voxel_grid.hpp>
+#include "polka/filters/voxel_downsample.hpp"
 
 namespace polka
 {
@@ -69,14 +64,7 @@ void OutputPipeline::process(CloudT::Ptr cloud, const std::string & frame_id) co
   }
 
   if (config_.voxel.enabled) {
-    pcl::VoxelGrid<PointT> vg;
-    // cloud is already the shared_ptr the caller owns - setInputCloud can use it
-    // directly instead of forcing a full deep copy via cloud->makeShared().
-    vg.setInputCloud(cloud);
-    vg.setLeafSize(config_.voxel.leaf_x, config_.voxel.leaf_y, config_.voxel.leaf_z);
-    CloudT filtered;
-    vg.filter(filtered);
-    *cloud = std::move(filtered);
+    voxel_downsample(*cloud, config_.voxel.leaf_x, config_.voxel.leaf_y, config_.voxel.leaf_z);
   }
 }
 

@@ -20,6 +20,7 @@
 #include <Eigen/Core>
 
 #include <array>
+#include <atomic>
 #include <memory>
 #include <string>
 #include <vector>
@@ -62,7 +63,11 @@ public:
   {
     for (auto & cloud : slots_) {
       if (!cloud) {cloud = std::make_shared<CloudT>();}
-      if (cloud.use_count() == 1) {return cloud;}
+      if (cloud.use_count() == 1) {
+        // use_count() is a relaxed load; order the last holder's reads before our writes.
+        std::atomic_thread_fence(std::memory_order_acquire);
+        return cloud;
+      }
     }
     return std::make_shared<CloudT>();
   }

@@ -994,7 +994,7 @@ void PolkaNode::output_callback()
         "use enable_gpu for exact per-point time");
     }
 
-    output_pipeline_.process(merged, config_.output_frame_id);
+    merged = output_pipeline_.process(merged, config_.output_frame_id);
     last_points_out_ = static_cast<int64_t>(merged->size());
 
     if (cloud_pub_) {

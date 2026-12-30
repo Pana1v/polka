@@ -36,10 +36,10 @@ public:
   /// Rebuild filter chain after a reconfigure (same config, new filter objects).
   void rebuild_filters();
 
-  /// Run CPU pipeline in-place on a merged cloud. Takes the shared_ptr the caller
-  /// already owns (not a bare reference) so pcl::VoxelGrid::setInputCloud() can use
-  /// it directly instead of forcing a full deep copy via cloud->makeShared().
-  void process(CloudT::Ptr cloud, const std::string & frame_id) const;
+  /// Run the CPU pipeline on a merged cloud. Filters compact 'cloud' in place;
+  /// with voxel downsampling on, the result is a separate small cloud, so 'cloud'
+  /// keeps its capacity for the next merge and nothing downstream holds it.
+  CloudT::Ptr process(const CloudT::Ptr & cloud, const std::string & frame_id);
 
   /// Build PipelineConfig for the GPU path (merge_pipeline).
   PipelineConfig to_pipeline_config(bool scan_enabled, const FlattenParams & flatten) const;
@@ -48,6 +48,7 @@ private:
   void build_filters();
 
   CloudOutputConfig config_;
+  CloudPool voxel_pool_;
   std::vector<std::unique_ptr<IFilter>> filters_;  // range + angular + box + self-filter boxes
 };
 

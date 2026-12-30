@@ -20,12 +20,14 @@
 namespace polka
 {
 
-/// Replace 'cloud' with one centroid (x, y, z, intensity) per occupied voxel.
+/// Write one centroid (x, y, z, intensity) per occupied voxel of 'in' to 'out'.
 /// Same voxels, output order and point values as pcl::VoxelGrid, including
-/// 'time' left at 0 and a too-small leaf leaving the cloud untouched. Sums are
-/// taken in double, so a centroid can differ from PCL's by float rounding.
-/// 'cloud' must hold only finite points, as the merge engine's output does.
-void voxel_downsample(CloudT & cloud, float leaf_x, float leaf_y, float leaf_z);
+/// 'time' left at 0. Sums are taken in double, so a centroid can differ from
+/// PCL's by float rounding. Returns false, leaving 'out' alone, when there is
+/// nothing to do: an empty cloud, or a leaf too small for 32-bit voxel indices.
+/// 'in' must hold only finite points, as the merge engine's output does.
+bool voxel_downsample(
+  const CloudT & in, float leaf_x, float leaf_y, float leaf_z, CloudT & out);
 
 }  // namespace polka
 

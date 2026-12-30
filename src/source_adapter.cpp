@@ -32,6 +32,15 @@ namespace polka
 
 namespace
 {
+// The cloud a source last let go of, reused by whichever source decodes next:
+// one spare for all of them, so a steady stream stops allocating.
+thread_local CloudT::Ptr spare_cloud;
+
+CloudT::Ptr take_cloud()
+{
+  return spare_cloud ? std::move(spare_cloud) : std::make_shared<CloudT>();
+}
+
 // Largest angle a point is stepped from its anchor to first order (see AnchorTable).
 constexpr double kMaxInterpAngleRad = 2e-3;
 // Most anchors one scan builds. Beyond this the spacing widens, and points whose
@@ -543,7 +552,13 @@ void SourceAdapter::store_cloud(CloudT::Ptr cloud, const std_msgs::msg::Header &
     frame_id_ = header.frame_id;
     last_received_time_ = rclcpp::Time(header.stamp);
   }
-  std::atomic_store(&buffer_, std::static_pointer_cast<CloudT>(cloud));
+  auto old = std::atomic_exchange(&buffer_, std::move(cloud));
+  if (old.use_count() == 1) {
+    // use_count() is a relaxed load; order the last holder's reads before the
+    // next decode writes, on weakly ordered CPUs too.
+    std::atomic_thread_fence(std::memory_order_acquire);
+    spare_cloud = std::move(old);
+  }
   has_received_.store(true);
   message_counter_.fetch_add(1);
 }
@@ -562,7 +577,7 @@ void SourceAdapter::pc2_callback(sensor_msgs::msg::PointCloud2::ConstSharedPtr m
     detect_timestamp_field(*msg);
   }
 
-  auto cloud = pool_.get();
+  auto cloud = take_cloud();
   cloud_from_msg(*msg, *cloud);
 
   // Stamp each point with its absolute acquisition time before any filtering,
@@ -594,7 +609,7 @@ void SourceAdapter::scan_callback(sensor_msgs::msg::LaserScan::ConstSharedPtr ms
   }
   if (!fields_valid_) {return;}
 
-  auto cloud = pool_.get();
+  auto cloud = take_cloud();
   cloud_from_msg(pc2_msg, *cloud);
   // Projected scans carry no per-point time; populate falls back to header stamp.
   populate_point_time(*cloud, pc2_msg);

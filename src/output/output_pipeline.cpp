@@ -42,7 +42,7 @@ void OutputPipeline::build_filters()
   }
 }
 
-void OutputPipeline::process(CloudT::Ptr cloud, const std::string & frame_id) const
+CloudT::Ptr OutputPipeline::process(const CloudT::Ptr & cloud, const std::string & frame_id)
 {
   for (const auto & filter : filters_) {
     filter->apply(*cloud, frame_id);
@@ -64,8 +64,11 @@ void OutputPipeline::process(CloudT::Ptr cloud, const std::string & frame_id) co
   }
 
   if (config_.voxel.enabled) {
-    voxel_downsample(*cloud, config_.voxel.leaf_x, config_.voxel.leaf_y, config_.voxel.leaf_z);
+    const auto & v = config_.voxel;
+    auto out = voxel_pool_.get();
+    if (voxel_downsample(*cloud, v.leaf_x, v.leaf_y, v.leaf_z, *out)) {return out;}
   }
+  return cloud;
 }
 
 PipelineConfig OutputPipeline::to_pipeline_config(

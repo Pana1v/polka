@@ -23,6 +23,7 @@
 
 #include <geometry_msgs/msg/transform_stamped.hpp>
 #include <rclcpp/rclcpp.hpp>
+#include <sensor_msgs/msg/laser_scan.hpp>
 #include <sensor_msgs/msg/point_cloud2.hpp>
 #include <sensor_msgs/point_cloud2_iterator.hpp>
 #if __has_include(<tf2_ros/transform_broadcaster.hpp>)
@@ -277,6 +278,32 @@ TEST_F(RuntimeReconfigureTest, MergeUsesMountPoseAtCloudStamp)
   sensor_msgs::PointCloud2ConstIterator<float> ix(*merged, "x"), iy(*merged, "y");
   EXPECT_NEAR(*ix, kRange, 1e-3);
   EXPECT_NEAR(*iy, 0.0, 1e-3);
+}
+
+// Outputs nobody listens to are not built, except transient_local ones: a late
+// subscriber must still get the last scan. (Scan only: point_cloud_transport
+// itself drops a cloud published while it has no subscriber.)
+TEST_F(RuntimeReconfigureTest, TransientLocalScanReachesALateSubscriber)
+{
+  auto result = node_->set_parameters_atomically(
+    {
+      rclcpp::Parameter("outputs.scan.enabled", true),
+      rclcpp::Parameter("outputs.scan.topic", "/scan_test"),
+      rclcpp::Parameter("outputs.scan.qos.durability", "transient_local"),
+    });
+  ASSERT_TRUE(result.successful) << result.reason;
+  spin_for(100ms);
+
+  auto pub = helper_->create_publisher<sensor_msgs::msg::PointCloud2>("/t1", 10);
+  ASSERT_TRUE(spin_until([&]() {return pub->get_subscription_count() > 0;}, 3000ms));
+  pub->publish(make_cloud({{{1.0f, 0.0f, 0.0f}}}, node_->now()));
+  spin_for(300ms);  // published with no subscriber yet
+
+  sensor_msgs::msg::LaserScan::SharedPtr scan;
+  auto sub = helper_->create_subscription<sensor_msgs::msg::LaserScan>(
+    "/scan_test", rclcpp::QoS(1).transient_local(),
+    [&scan](sensor_msgs::msg::LaserScan::SharedPtr msg) {scan = msg;});
+  ASSERT_TRUE(spin_until([&]() {return scan != nullptr;}, 3000ms));
 }
 
 }  // namespace polka

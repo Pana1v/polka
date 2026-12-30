@@ -99,6 +99,15 @@ inline std::string cloud_publisher_topic(const CloudPublisher & pub)
 #endif
 }
 
+inline size_t cloud_subscriber_count(const CloudPublisher & pub)
+{
+#ifdef POLKA_POINT_CLOUD_TRANSPORT_ENABLED
+  return pub.getNumSubscribers();
+#else
+  return pub->get_subscription_count();
+#endif
+}
+
 inline void publish_cloud(const CloudPublisher & pub, const sensor_msgs::msg::PointCloud2 & msg)
 {
 #ifdef POLKA_POINT_CLOUD_TRANSPORT_ENABLED

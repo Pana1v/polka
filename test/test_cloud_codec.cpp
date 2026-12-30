@@ -228,6 +228,30 @@ TEST_F(CloudCodec, FromMsgLeavesUnmatchedFieldsZero)
   }
 }
 
+TEST_F(CloudCodec, FromMsgClearsAbsentFieldsInAReusedCloud)
+{
+  PointCloud2 msg = make_airy_msg(2, 3);
+  msg.fields.erase(msg.fields.begin() + 3);  // no intensity, and Airy has no 'time'
+  CloudT cloud = make_cloud(6);
+  cloud_from_msg(msg, cloud);
+  for (const auto & p : cloud) {
+    EXPECT_EQ(p.intensity, 0.0f);
+    EXPECT_EQ(p.time, 0.0);
+  }
+}
+
+TEST(CloudPool, ReusesOnlyCloudsNobodyHolds)
+{
+  CloudPool pool;
+  auto first = pool.get();
+  auto second = pool.get();
+  EXPECT_NE(first, second);
+  EXPECT_NE(pool.get(), first);  // both held
+  const CloudT * freed = first.get();
+  first.reset();
+  EXPECT_EQ(pool.get().get(), freed);
+}
+
 TEST_F(CloudCodec, RoundTrip)
 {
   const CloudT cloud = make_cloud(64);

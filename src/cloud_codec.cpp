@@ -14,11 +14,9 @@
 
 #include "polka/util/cloud_codec.hpp"
 
-#include <pcl/conversions.h>
 #include <pcl_conversions/pcl_conversions.h>
 
 #include <cstring>
-#include <vector>
 
 #include <sensor_msgs/msg/point_field.hpp>
 
@@ -37,6 +35,17 @@ void add_field(
   f.datatype = datatype;
   f.count = 1;
   msg.fields.push_back(f);
+}
+
+// Byte offset of a scalar field, or -1 when the message has none of that name and type.
+int field_offset(const sensor_msgs::msg::PointCloud2 & msg, const char * name, uint8_t datatype)
+{
+  for (const auto & f : msg.fields) {
+    if (f.name == name && f.datatype == datatype && f.count <= 1) {
+      return static_cast<int>(f.offset);
+    }
+  }
+  return -1;
 }
 
 }  // namespace
@@ -93,10 +102,12 @@ void cloud_to_msg(
 
 void cloud_from_msg(const sensor_msgs::msg::PointCloud2 & msg, CloudT & cloud)
 {
-  std::vector<pcl::PCLPointField> fields;
-  pcl_conversions::toPCL(msg.fields, fields);
-  pcl::MsgFieldMap field_map;
-  pcl::createMapping<PointT>(fields, field_map);
+  using sensor_msgs::msg::PointField;
+  const int x = field_offset(msg, "x", PointField::FLOAT32);
+  const int y = field_offset(msg, "y", PointField::FLOAT32);
+  const int z = field_offset(msg, "z", PointField::FLOAT32);
+  const int intensity = field_offset(msg, "intensity", PointField::FLOAT32);
+  const int time = field_offset(msg, "time", PointField::FLOAT64);
 
   pcl_conversions::toPCL(msg.header, cloud.header);
   cloud.resize(static_cast<size_t>(msg.width) * msg.height);
@@ -104,16 +115,21 @@ void cloud_from_msg(const sensor_msgs::msg::PointCloud2 & msg, CloudT & cloud)
   cloud.height = msg.height;
   cloud.is_dense = msg.is_dense;
 
-  const uint8_t * rows = msg.data.data();
-  auto * out = reinterpret_cast<uint8_t *>(cloud.points.data());
+  // Every member is written, absent ones as 0: 'cloud' may hold a previous scan.
+  // Fixed-size copies compile to plain loads and stores.
+  const auto read = [](auto & out, const uint8_t * point, int offset) {
+      out = 0;
+      if (offset >= 0) {std::memcpy(&out, point + offset, sizeof(out));}
+    };
+  PointT * out = cloud.points.data();
   for (uint32_t r = 0; r < msg.height; ++r) {
-    const uint8_t * in = rows + static_cast<size_t>(r) * msg.row_step;
-    for (uint32_t c = 0; c < msg.width; ++c) {
-      for (const auto & m : field_map) {
-        std::memcpy(out + m.struct_offset, in + m.serialized_offset, m.size);
-      }
-      in += msg.point_step;
-      out += sizeof(PointT);
+    const uint8_t * in = msg.data.data() + static_cast<size_t>(r) * msg.row_step;
+    for (uint32_t c = 0; c < msg.width; ++c, in += msg.point_step, ++out) {
+      read(out->x, in, x);
+      read(out->y, in, y);
+      read(out->z, in, z);
+      read(out->intensity, in, intensity);
+      read(out->time, in, time);
     }
   }
 }

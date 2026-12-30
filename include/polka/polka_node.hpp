@@ -78,12 +78,19 @@ private:
   void rebase_point_time(CloudT & cloud, const rclcpp::Time & stamp);
   // Serialize the merged cloud to a message, honouring point_timestamps.enabled
   // (drops the 'time' field when disabled, for a legacy x/y/z/intensity output).
-  sensor_msgs::msg::PointCloud2 to_cloud_msg(const CloudT & cloud) const;
+  // The message is reused between ticks, so its buffer is allocated once.
+  sensor_msgs::msg::PointCloud2 & to_cloud_msg(const CloudT & cloud);
   // Output cloud publisher: point_cloud_transport, or a plain publisher for
   // outputs.cloud.gpu_buffer, whose device memory transport plugins cannot read.
   void make_cloud_publisher(const CloudOutputConfig & c);
   void drop_cloud_publisher();
   bool has_cloud_publisher() const;
+  // Whether building an output message can reach anyone: a subscriber now, or
+  // (transient_local) one that joins later.
+  bool cloud_wanted() const;
+  bool scan_wanted() const;
+  // Traffic stats for a cloud of 'count' points, the same whether or not it is sent.
+  void record_cloud_output(size_t count);
   void publish_host_cloud(const sensor_msgs::msg::PointCloud2 & msg);
   // Publishes the GPU pipeline's last result from device memory (gpu_buffer).
   void publish_device_cloud(size_t count, const rclcpp::Time & stamp);
@@ -142,6 +149,7 @@ private:
 
   // Output
   CloudPublisher cloud_pub_;
+  sensor_msgs::msg::PointCloud2 cloud_msg_;
   rclcpp::Publisher<sensor_msgs::msg::PointCloud2>::SharedPtr device_cloud_pub_;
   bool device_output_{false};  // outputs.cloud.gpu_buffer requested and usable
   rclcpp::Publisher<sensor_msgs::msg::LaserScan>::SharedPtr scan_pub_;

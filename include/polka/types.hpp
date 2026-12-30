@@ -19,6 +19,9 @@
 #include <pcl/point_cloud.h>
 #include <Eigen/Core>
 
+#include <array>
+#include <atomic>
+#include <memory>
 #include <string>
 #include <vector>
 #include <cstdint>
@@ -49,6 +52,29 @@ struct EIGEN_ALIGN16 PointXYZIT
 
 using PointT = PointXYZIT;
 using CloudT = pcl::PointCloud<PointT>;
+
+/// Hands out a cloud nobody else holds, so a steady stream of same-sized clouds
+/// stops allocating (and zeroing) megabytes each time. Two slots: the one the
+/// caller's consumer still holds, and the next. The caller overwrites the points.
+class CloudPool
+{
+public:
+  CloudT::Ptr get()
+  {
+    for (auto & cloud : slots_) {
+      if (!cloud) {cloud = std::make_shared<CloudT>();}
+      if (cloud.use_count() == 1) {
+        // use_count() is a relaxed load; order the last holder's reads before our writes.
+        std::atomic_thread_fence(std::memory_order_acquire);
+        return cloud;
+      }
+    }
+    return std::make_shared<CloudT>();
+  }
+
+private:
+  std::array<CloudT::Ptr, 2> slots_;
+};
 
 enum class SourceType { POINTCLOUD2, LASERSCAN };
 enum class TimestampStrategy { EARLIEST, LATEST, AVERAGE, LOCAL };

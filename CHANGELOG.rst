@@ -2,6 +2,14 @@
 Changelog for package polka
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+0.7.0 (2026-12-30)
+------------------
+* Behavior change: the merged cloud is written in one packed pass, ``x y z intensity [time]`` at 16 or 24 bytes per point. On Humble, Jazzy and Kilted points were padded to 32 bytes, so messages are now half the size with the same fields at new offsets. Lyrical and Rolling output is byte-identical. Read fields by name, not by fixed offset.
+* Add ``outputs.cloud.gpu_buffer`` (read-only, default false): on Lyrical, CUDA builds that find ``cuda_buffer`` publish the merged cloud from GPU memory, and same-host subscribers that accept it skip the copy. It needs volatile durability. Other subscribers get an ordinary cloud.
+* Declare the dependencies polka uses directly. A binary install could not run ``ros2 launch polka`` without ``launch``, ``launch_ros``, ``ament_index_python`` and ``ros2launch``.
+* Use the ``tf2_ros`` ``.hpp`` headers where they exist, which removes deprecation warnings on Lyrical and Rolling.
+* Run the CUDA tests in CI on a simulated H100.
+
 0.6.1 (2026-10-17)
 ------------------
 * Install from apt: CUDA-enabled packages for Humble, Jazzy, Kilted, Lyrical and Rolling at ``polka-ros.github.io``. See the README.

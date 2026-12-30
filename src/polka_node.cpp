@@ -956,14 +956,15 @@ void PolkaNode::output_callback()
       {
         rebase_point_time(*result.cloud, output_stamp);
       }
-      if (device_output_) {
+      if (!cloud_wanted()) {
+        record_cloud_output(result.cloud->size());
+      } else if (device_output_) {
         publish_device_cloud(result.cloud->size(), output_stamp);
       } else {
         auto & msg = to_cloud_msg(*result.cloud);
         msg.header.frame_id = config_.output_frame_id;
         msg.header.stamp = output_stamp;
-        cloud_out_counters_.record(
-          msg.data.size() + 72, result.cloud->size(), result.cloud->size());
+        record_cloud_output(result.cloud->size());
         publish_host_cloud(msg);
       }
       mark_published();
@@ -1003,22 +1004,24 @@ void PolkaNode::output_callback()
       {
         rebase_point_time(*merged, output_stamp);
       }
-      auto & msg = to_cloud_msg(*merged);
-      msg.header.frame_id = config_.output_frame_id;
-      msg.header.stamp = output_stamp;
-      cloud_out_counters_.record(msg.data.size() + 72, merged->size(), merged->size());
-      publish_cloud(cloud_pub_, msg);
+      record_cloud_output(merged->size());
+      if (cloud_wanted()) {
+        auto & msg = to_cloud_msg(*merged);
+        msg.header.frame_id = config_.output_frame_id;
+        msg.header.stamp = output_stamp;
+        publish_cloud(cloud_pub_, msg);
+      }
       mark_published();
       std::lock_guard<std::mutex> lock(last_data_mutex_);
       last_cloud_ = merged;
       last_cloud_stamp_ = output_stamp;
     }
     if (scan_pub_) {
-      auto scan = scan_builder_.from_cloud(merged, output_stamp);
-      scan_out_counters_.record(
-        4 * (scan.ranges.size() + scan.intensities.size()) + 60,
-        scan.ranges.size(), scan.ranges.size());
-      scan_pub_->publish(scan);
+      const size_t bins = config_.scan_output.flatten.n_bins;
+      scan_out_counters_.record(4 * bins + 60, bins, bins);
+      if (scan_wanted()) {
+        scan_pub_->publish(scan_builder_.from_cloud(merged, output_stamp));
+      }
       mark_published();
       std::lock_guard<std::mutex> lock(last_data_mutex_);
       last_scan_ranges_.clear();
@@ -1090,6 +1093,25 @@ void PolkaNode::drop_cloud_publisher()
 bool PolkaNode::has_cloud_publisher() const
 {
   return device_cloud_pub_ || cloud_pub_;
+}
+
+bool PolkaNode::cloud_wanted() const
+{
+  if (config_.cloud_output.qos.durability == "transient_local") {return true;}
+  return (device_cloud_pub_ ? device_cloud_pub_->get_subscription_count() :
+         cloud_subscriber_count(cloud_pub_)) > 0;
+}
+
+bool PolkaNode::scan_wanted() const
+{
+  return config_.scan_output.qos.durability == "transient_local" ||
+         scan_pub_->get_subscription_count() > 0;
+}
+
+void PolkaNode::record_cloud_output(size_t count)
+{
+  const size_t step = config_.point_timestamps.enabled ? kPackedStepXYZIT : kPackedStepXYZI;
+  cloud_out_counters_.record(count * step + 72, count, count);
 }
 
 void PolkaNode::publish_host_cloud(const sensor_msgs::msg::PointCloud2 & msg)

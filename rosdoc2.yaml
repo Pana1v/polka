@@ -1,0 +1,14 @@
+## docs.ros.org page: a short landing page. The documentation is at
+## https://polka-ros.github.io, and polka's headers are internal, so no C++ API pages.
+type: 'rosdoc2 config'
+version: 1
+---
+settings:
+    never_run_doxygen: true
+    never_run_sphinx_apidoc: true
+builders:
+    - sphinx: {
+        name: 'polka',
+        sphinx_sourcedir: 'doc',
+        output_dir: ''
+      }

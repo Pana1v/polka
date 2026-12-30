@@ -4,7 +4,7 @@ Changelog for package polka
 
 Forthcoming
 -----------
-* CPU voxel downsampling no longer uses ``pcl::VoxelGrid``: one hash pass over the points, then a radix sort of the voxels. Same voxels, order and values (centroids are summed in double, so they can differ from before by float rounding, about 1e-6 m), in roughly 60% of the time on three 96-ring lidars at 5 cm.
+* CPU voxel downsampling no longer uses ``pcl::VoxelGrid``: one hash pass over the points, then a radix sort of the voxels. Same voxels, order and values (centroids are summed in double, so they can differ from before by float rounding, about 1e-6 m), in about two thirds of the time on three 96-ring lidars at 5 cm.
 
 0.7.0 (2026-12-30)
 ------------------

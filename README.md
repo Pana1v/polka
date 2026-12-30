@@ -13,11 +13,11 @@
 <p align="center">
   <img src="https://img.shields.io/badge/ROS_2-Humble_|_Jazzy_|_Kilted_|_Lyrical_|_Rolling-111111?style=flat-square&labelColor=000000&logo=ros&logoColor=white" alt="ROS 2 Humble, Jazzy, Kilted, Lyrical and Rolling"/>
   <img src="https://img.shields.io/badge/CUDA-optional-111111?style=flat-square&labelColor=000000&logo=nvidia&logoColor=white" alt="CUDA optional"/>
-  <a href="LICENSE"><img src="https://img.shields.io/github/license/Pana1v/polka?style=flat-square&labelColor=000000&color=111111" alt="License: Apache-2.0"/></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/polka-ros/polka?style=flat-square&labelColor=000000&color=111111" alt="License: Apache-2.0"/></a>
 </p>
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/Pana1v/polka/media/promo.webp" width="800" alt="Fast-cut black and white film of real lidar clouds: three lidars in three frames, merge, deskew, then the range, angle, inverted angle, box, height, footprint and voxel filters, LaserScan output, CUDA, and the supported ROS 2 distros. Deskew takes 3.3 ns per point, against 6.4 for GLIM, 8.3 for rko_lio and 22.8 for LIO-SAM"/>
+  <img src="https://raw.githubusercontent.com/polka-ros/polka/media/promo.webp" width="800" alt="Fast-cut black and white film of real lidar clouds: three lidars in three frames, merge, deskew, then the range, angle, inverted angle, box, height, footprint and voxel filters, LaserScan output, CUDA, and the supported ROS 2 distros. Deskew takes 3.3 ns per point, against 6.4 for GLIM, 8.3 for rko_lio and 22.8 for LIO-SAM"/>
   <br/>
   <sub>Real lidar data, rendered from polka output.</sub>
 </p>
@@ -58,7 +58,7 @@ sudo apt update && sudo apt install ros-${ROS_DISTRO:?source your ROS setup.bash
 Use the branch named after your distro. The CUDA engine is built when `nvcc` is found.
 
 ```bash
-git clone -b humble https://github.com/Pana1v/polka.git ~/ros2_ws/src/polka
+git clone -b humble https://github.com/polka-ros/polka.git ~/ros2_ws/src/polka
 cd ~/ros2_ws && colcon build --packages-select polka
 ```
 
@@ -83,10 +83,10 @@ polka:
 ros2 launch polka polka.launch.py config_file:=my_robot.yaml
 ```
 
-The merged cloud is on `/polka/merged_cloud`. Filters, deskew and the 2D scan stay off until you turn them on: see [Configuration](https://polka-ros.github.io/configuration.html), or [`detailed_params.yaml`](https://github.com/Pana1v/polka/blob/humble/config/detailed_params.yaml) for every parameter.
+The merged cloud is on `/polka/merged_cloud`. Filters, deskew and the 2D scan stay off until you turn them on: see [Configuration](https://polka-ros.github.io/configuration.html), or [`detailed_params.yaml`](https://github.com/polka-ros/polka/blob/humble/config/detailed_params.yaml) for every parameter.
 
 ## Credits
 
-Adapted from my pointcloud_merger for the ISRO Robotics Challenge 2024. The deskew motion model is inspired by [rko_lio](https://github.com/PRBonn/rko_lio) ([arXiv:2509.06593](https://arxiv.org/pdf/2509.06593)). The recording in the demo was shared by [@kyrie2to11](https://github.com/kyrie2to11) in [#2](https://github.com/Pana1v/polka/issues/2).
+Adapted from my pointcloud_merger for the ISRO Robotics Challenge 2024. The deskew motion model is inspired by [rko_lio](https://github.com/PRBonn/rko_lio) ([arXiv:2509.06593](https://arxiv.org/pdf/2509.06593)). The recording in the demo was shared by [@kyrie2to11](https://github.com/kyrie2to11) in [#2](https://github.com/polka-ros/polka/issues/2).
 
-Apache-2.0. Contributing across distros: [MAINTAINING.md](https://github.com/Pana1v/polka/blob/humble/MAINTAINING.md). If polka helps you, a star helps others find it.
+Apache-2.0. Contributing across distros: [MAINTAINING.md](https://github.com/polka-ros/polka/blob/humble/MAINTAINING.md). If polka helps you, a star helps others find it.

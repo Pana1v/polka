@@ -20,7 +20,7 @@ namespace polka
 
 CloudT::Ptr CpuMergeEngine::merge(const std::vector<MergeInput> & sources)
 {
-  auto output = std::make_shared<CloudT>();
+  auto output = pool_.get();
   size_t total = 0;
   for (const auto & src : sources) {
     total += src.cloud->size();

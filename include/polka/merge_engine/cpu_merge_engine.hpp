@@ -27,6 +27,9 @@ class CpuMergeEngine : public IMergeEngine
 public:
   CloudT::Ptr merge(const std::vector<MergeInput> & sources) override;
   bool is_gpu() const override {return false;}
+
+private:
+  CloudPool pool_;
 };
 
 }  // namespace polka

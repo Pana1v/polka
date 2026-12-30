@@ -76,9 +76,10 @@ size_t hash_slot(uint32_t key, size_t mask)
 
 }  // namespace
 
-void voxel_downsample(CloudT & cloud, float leaf_x, float leaf_y, float leaf_z)
+bool voxel_downsample(
+  const CloudT & cloud, float leaf_x, float leaf_y, float leaf_z, CloudT & out)
 {
-  if (cloud.empty()) {return;}
+  if (cloud.empty()) {return false;}
   const float inv[3] = {1.0f / leaf_x, 1.0f / leaf_y, 1.0f / leaf_z};
 
   // Eigen maps: all four lanes in one SIMD min/max.
@@ -93,7 +94,7 @@ void voxel_downsample(CloudT & cloud, float leaf_x, float leaf_y, float leaf_z)
   for (int a = 0; a < 3; ++a) {
     cells *= std::floor((hi[a] - lo[a]) * inv[a]) + 1.0;
   }
-  if (!(cells <= std::numeric_limits<int32_t>::max())) {return;}
+  if (!(cells <= std::numeric_limits<int32_t>::max())) {return false;}
 
   int min_cell[3];
   uint32_t div[3];
@@ -161,22 +162,21 @@ void voxel_downsample(CloudT & cloud, float leaf_x, float leaf_y, float leaf_z)
   }
   radix_sort(order, scratch, div[0] * div[1] * div[2] - 1);
 
-  // A new vector, as pcl::VoxelGrid's output was: the large input buffer is freed
-  // here instead of living on behind a few points.
-  decltype(cloud.points) points(order.size());
+  out.header = cloud.header;
+  out.points.resize(order.size());
   for (size_t i = 0; i < order.size(); ++i) {
     const Voxel & v = voxels[order[i].second];
-    PointT & o = points[i];
+    PointT & o = out.points[i];
     o.x = static_cast<float>(v.x / v.count);
     o.y = static_cast<float>(v.y / v.count);
     o.z = static_cast<float>(v.z / v.count);
     o.intensity = static_cast<float>(v.intensity / v.count);
     o.time = 0.0;
   }
-  cloud.points.swap(points);
-  cloud.width = static_cast<uint32_t>(cloud.size());
-  cloud.height = 1;
-  cloud.is_dense = true;
+  out.width = static_cast<uint32_t>(out.points.size());
+  out.height = 1;
+  out.is_dense = true;
+  return true;
 }
 
 }  // namespace polka

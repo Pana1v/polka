@@ -848,7 +848,7 @@ void PolkaNode::output_callback()
     std::lock_guard<std::mutex> lock(last_data_mutex_);
     if (last_cloud_ && !last_cloud_->empty()) {
       if (has_cloud_publisher()) {
-        auto msg = to_cloud_msg(*last_cloud_);
+        auto & msg = to_cloud_msg(*last_cloud_);
         msg.header.frame_id = config_.output_frame_id;
         msg.header.stamp = last_cloud_stamp_;
         cloud_out_counters_.record(
@@ -959,7 +959,7 @@ void PolkaNode::output_callback()
       if (device_output_) {
         publish_device_cloud(result.cloud->size(), output_stamp);
       } else {
-        auto msg = to_cloud_msg(*result.cloud);
+        auto & msg = to_cloud_msg(*result.cloud);
         msg.header.frame_id = config_.output_frame_id;
         msg.header.stamp = output_stamp;
         cloud_out_counters_.record(
@@ -994,7 +994,7 @@ void PolkaNode::output_callback()
         "use enable_gpu for exact per-point time");
     }
 
-    output_pipeline_.process(merged, config_.output_frame_id);
+    merged = output_pipeline_.process(merged, config_.output_frame_id);
     last_points_out_ = static_cast<int64_t>(merged->size());
 
     if (cloud_pub_) {
@@ -1003,7 +1003,7 @@ void PolkaNode::output_callback()
       {
         rebase_point_time(*merged, output_stamp);
       }
-      auto msg = to_cloud_msg(*merged);
+      auto & msg = to_cloud_msg(*merged);
       msg.header.frame_id = config_.output_frame_id;
       msg.header.stamp = output_stamp;
       cloud_out_counters_.record(msg.data.size() + 72, merged->size(), merged->size());
@@ -1059,15 +1059,14 @@ void PolkaNode::rebase_point_time(CloudT & cloud, const rclcpp::Time & stamp)
   }
 }
 
-sensor_msgs::msg::PointCloud2 PolkaNode::to_cloud_msg(const CloudT & cloud) const
+sensor_msgs::msg::PointCloud2 & PolkaNode::to_cloud_msg(const CloudT & cloud)
 {
   // Without point_timestamps the legacy x/y/z/intensity output is kept, minus 'time'.
-  sensor_msgs::msg::PointCloud2 msg;
   cloud_to_msg(
     cloud,
     config_.point_timestamps.enabled ? PointTimeField::INCLUDE : PointTimeField::OMIT,
-    msg);
-  return msg;
+    cloud_msg_);
+  return cloud_msg_;
 }
 
 void PolkaNode::make_cloud_publisher(const CloudOutputConfig & c)

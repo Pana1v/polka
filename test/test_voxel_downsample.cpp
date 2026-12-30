@@ -51,7 +51,10 @@ void expect_matches_pcl(size_t n, float extent, float leaf)
   polka::CloudT expected;
   vg.filter(expected);
 
-  polka::voxel_downsample(*cloud, leaf, leaf, leaf);
+  polka::CloudT out;
+  if (polka::voxel_downsample(*cloud, leaf, leaf, leaf, out)) {
+    *cloud = out;
+  }
 
   ASSERT_EQ(cloud->size(), expected.size());
   for (size_t i = 0; i < expected.size(); ++i) {

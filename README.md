@@ -1,6 +1,6 @@
 # polka media kit
 
-Pictures and film for [polka](https://github.com/Pana1v/polka). This branch shares no history with the code and is never merged, so the source package stays small. Don't delete it: the README and pull requests link here.
+Pictures and film for [polka](https://github.com/polka-ros/polka). This branch shares no history with the code and is never merged, so the source package stays small. Don't delete it: the README and pull requests link here.
 
 | File | Use |
 |---|---|

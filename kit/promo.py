@@ -80,7 +80,7 @@ def frame(n):
     s, i, N = FR[n]; _, word, inv, cams, dof, pts = SHOTS[s]; t = i / max(1, N - 1); rs = np.random.default_rng(n)
     if word is None:                            # end card: the logo, then nothing
         logo = Image.open('logo.png').convert('RGB').resize((780, 440), Image.LANCZOS); im = Image.new('RGB', (W, H)); im.paste(logo, ((W - 780) // 2 - 10, 270))
-        middle(im, 'EVERY LIDAR ON YOUR ROBOT. ONE CLEAN CLOUD.', 26, 780, (225,) * 3); middle(im, 'GITHUB.COM/PANA1V/POLKA', 20, 836, (130,) * 3)
+        middle(im, 'EVERY LIDAR ON YOUR ROBOT. ONE CLEAN CLOUD.', 26, 780, (225,) * 3); middle(im, 'GITHUB.COM/POLKA-ROS/POLKA', 20, 836, (130,) * 3)
         a = np.array(im, float) * min(1, i / 5) * np.clip((N - i) / 22, 0, 1)
     else:
         v = develop(film(*pts(t), mix(cams[0], cams[1], 1 - (1 - t) ** 1.7), dof), meter(s)); hit = np.exp(-i / 2.2)              # exposure kick and shake on every cut

@@ -11,4 +11,4 @@ turn (0.66 rad/s at 0.45 m/s). zstd-compressed MCAP, readable on every supported
 | `/tf`, `/tf_static`, `/joint_states` | articulation joint and extrinsics |
 
 Cut from the recording shared by [@kyrie2to11](https://github.com/kyrie2to11) for polka
-testing in [#2](https://github.com/Pana1v/polka/issues/2). Thanks!
+testing in [#2](https://github.com/polka-ros/polka/issues/2). Thanks!

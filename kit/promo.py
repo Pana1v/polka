@@ -70,8 +70,10 @@ BENCH = [('POLKA', 3.3), ('POLKA 6-DOF', 4.4), ('GLIM', 6.4), ('RKO_LIO', 8.3), 
 def bars(im, i):
     d = ImageDraw.Draw(im); now = i / 20 * 22.8                             # every bar grows at the same speed and stops at its own time
     for j, (name, ns) in enumerate(BENCH):
-        y = 230 + j * 138; v = min(ns, now); x = 560 + v * 45; red = j < 2
-        d.text((130, y), name, (255,) * 3, font(62), anchor='lm'); d.rectangle([560, y - 40, x, y + 40], fill=(255, 59, 48) if red else (215,) * 3)
+        y = 230 + j * 138; v = min(ns, now); x = 560 + v * 45; ours = j < 2
+        d.text((130, y), name, (255,) * 3, font(62), anchor='lm'); d.rectangle([560, y - 40, x, y + 40], fill=(255,) * 3 if ours else (105,) * 3)
+        if ours and not (i >= 22 and (i - 22) % 14 < 7):                    # polka is hatched, and blinks solid at about 2 Hz once the race is over
+            hatch = Image.fromarray((((xx[:81, :int(x) - 559] + yy[:81, :int(x) - 559]) % 26 < 11) * 255).astype('u1')); im.paste((0, 0, 0), (560, y - 40), hatch); d.rectangle([560, y - 40, x, y + 40], outline=(255,) * 3, width=4)
         d.text((x + 28, y), f'{v:.1f}', (255,) * 3, font(76), anchor='lm')
     middle(im, 'DESKEW. NS PER POINT. ONE CORE.', 30, 930, (190,) * 3)
 def frame(n):

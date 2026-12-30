@@ -161,17 +161,19 @@ void voxel_downsample(CloudT & cloud, float leaf_x, float leaf_y, float leaf_z)
   }
   radix_sort(order, scratch, div[0] * div[1] * div[2] - 1);
 
-  cloud.clear();
-  cloud.resize(order.size());
+  // A new vector, as pcl::VoxelGrid's output was: the large input buffer is freed
+  // here instead of living on behind a few points.
+  decltype(cloud.points) points(order.size());
   for (size_t i = 0; i < order.size(); ++i) {
     const Voxel & v = voxels[order[i].second];
-    PointT & o = cloud[i];
+    PointT & o = points[i];
     o.x = static_cast<float>(v.x / v.count);
     o.y = static_cast<float>(v.y / v.count);
     o.z = static_cast<float>(v.z / v.count);
     o.intensity = static_cast<float>(v.intensity / v.count);
     o.time = 0.0;
   }
+  cloud.points.swap(points);
   cloud.width = static_cast<uint32_t>(cloud.size());
   cloud.height = 1;
   cloud.is_dense = true;

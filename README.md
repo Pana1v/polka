@@ -83,10 +83,10 @@ polka:
 ros2 launch polka polka.launch.py config_file:=my_robot.yaml
 ```
 
-The merged cloud is on `/polka/merged_cloud`. Filters, deskew and the 2D scan stay off until you turn them on: see [Configuration](https://polka-ros.github.io/configuration.html), or [`detailed_params.yaml`](config/detailed_params.yaml) for every parameter.
+The merged cloud is on `/polka/merged_cloud`. Filters, deskew and the 2D scan stay off until you turn them on: see [Configuration](https://polka-ros.github.io/configuration.html), or [`detailed_params.yaml`](https://github.com/Pana1v/polka/blob/humble/config/detailed_params.yaml) for every parameter.
 
 ## Credits
 
 Adapted from my pointcloud_merger for the ISRO Robotics Challenge 2024. The deskew motion model is inspired by [rko_lio](https://github.com/PRBonn/rko_lio) ([arXiv:2509.06593](https://arxiv.org/pdf/2509.06593)). The recording in the demo was shared by [@kyrie2to11](https://github.com/kyrie2to11) in [#2](https://github.com/Pana1v/polka/issues/2).
 
-Apache-2.0. Contributing across distros: [MAINTAINING.md](MAINTAINING.md). If polka helps you, a star helps others find it.
+Apache-2.0. Contributing across distros: [MAINTAINING.md](https://github.com/Pana1v/polka/blob/humble/MAINTAINING.md). If polka helps you, a star helps others find it.
